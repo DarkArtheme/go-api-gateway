@@ -224,8 +224,29 @@ func (g *Gateway) newProxy(rt *route, buffers httputil.BufferPool) http.Handler 
 	}
 	if rt.upstream.cfg.Protocol == config.ProtocolGRPC {
 		proxy.FlushInterval = -1 // сообщения стрима уходят клиенту сразу
+		proxy.ModifyResponse = moveGRPCStatus
 	}
 	return proxy
+}
+
+// moveGRPCStatus переносит статус gRPC из заголовков в трейлеры. Апстрим отвечает
+// ошибкой без тела (Trailers-Only), и статус лежит в заголовках. ReverseProxy с
+// немедленной отправкой может передать их раньше конца стрима, и клиент,
+// не найдя трейлеров, получил бы Internal вместо настоящего кода.
+func moveGRPCStatus(resp *http.Response) error {
+	if resp.Header.Get("Grpc-Status") == "" {
+		return nil
+	}
+	if resp.Trailer == nil {
+		resp.Trailer = make(http.Header)
+	}
+	for _, name := range []string{"Grpc-Status", "Grpc-Message", "Grpc-Status-Details-Bin"} {
+		if values := resp.Header.Values(name); len(values) > 0 {
+			resp.Trailer[name] = values
+			resp.Header.Del(name)
+		}
+	}
+	return nil
 }
 
 func stripPrefix(r *http.Request, prefix string) {
