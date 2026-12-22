@@ -1,0 +1,59 @@
+name: go-api-gateway
+
+x-hardening: &hardening
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 200
+  mem_limit: 256m
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  gateway:
+    <<: *hardening
+    build: { context: ., args: { SERVICE: gateway } }
+    image: go-api-gateway/gateway:local
+    mem_limit: 512m
+    ports:
+      - "${GATEWAY_BIND:-127.0.0.1}:${GATEWAY_PORT:-18080}:8080"
+    networks: [edge, backend]
+    depends_on:
+      authsvc: { condition: service_healthy }
+      orders-1: { condition: service_healthy }
+      orders-2: { condition: service_healthy }
+      catalog: { condition: service_healthy }
+
+  authsvc:
+    <<: *hardening
+    build: { context: ., args: { SERVICE: authsvc } }
+    image: go-api-gateway/authsvc:local
+    environment:
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:?задайте в .env}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:?задайте в .env}
+    networks: [backend]
+
+  orders-1: &orders
+    <<: *hardening
+    build: { context: ., args: { SERVICE: orders } }
+    image: go-api-gateway/orders:local
+    environment: { INSTANCE: orders-1 }
+    networks: [backend]
+
+  orders-2:
+    <<: *orders
+    environment: { INSTANCE: orders-2 }
+
+  catalog:
+    <<: *hardening
+    build: { context: ., args: { SERVICE: catalog } }
+    image: go-api-gateway/catalog:local
+    environment: { INSTANCE: catalog-1 }
+    networks: [backend]
+
+networks:
+  edge: {}
+  # Из внутренней сети нет выхода наружу, и порты сервисов не публикуются.
+  backend: { internal: true }
