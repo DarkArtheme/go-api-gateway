@@ -1,0 +1,56 @@
+name: База NVD
+
+# Загружает базу уязвимостей в кэш, откуда её берёт задание Dependency-Check.
+# Отдельный workflow нужен, чтобы ключ NVD был доступен только коду из main.
+on:
+  schedule:
+    - cron: "43 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nvd-cache
+
+env:
+  DC_VERSION: "13.1.0"
+  DC_SHA256: 978733c2db2c55f60638deb2ea35f5dd05873e8417f408493f1e54aa7b4a525d
+
+jobs:
+  update:
+    name: Обновление
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      # Старая база ускоряет загрузку: скачиваются только изменения.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: nvd-data
+          key: nvd-${{ env.DC_VERSION }}-${{ github.run_id }}
+          restore-keys: nvd-${{ env.DC_VERSION }}-
+      - name: Установка Dependency-Check
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/dc.zip" \
+            "https://github.com/dependency-check/DependencyCheck/releases/download/v${DC_VERSION}/dependency-check-${DC_VERSION}-release.zip"
+          echo "$DC_SHA256  $RUNNER_TEMP/dc.zip" | sha256sum -c
+          unzip -q "$RUNNER_TEMP/dc.zip" -d "$RUNNER_TEMP"
+      - name: Загрузка базы
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: |
+          if [ -z "$NVD_API_KEY" ]; then
+            echo "::error::Не задан секрет NVD_API_KEY"
+            exit 1
+          fi
+          "$RUNNER_TEMP/dependency-check/bin/dependency-check.sh" \
+            --updateonly --data nvd-data --nvdApiKey "$NVD_API_KEY"
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: nvd-data
+          key: nvd-${{ env.DC_VERSION }}-${{ github.run_id }}
