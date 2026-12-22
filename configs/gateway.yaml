@@ -1,0 +1,60 @@
+# Конфигурация шлюза для compose.yaml.
+server:
+  addr: ":8080"
+  max_body_bytes: 1048576
+
+admin:
+  # Порт не публикуется наружу: он доступен только из внутренней сети.
+  addr: ":9090"
+  docs_dir: /usr/share/gateway/docs
+
+auth:
+  jwks_url: http://authsvc:8082/.well-known/jwks.json
+  issuer: authsvc
+  audience: api-gateway
+
+# Общий лимит на адрес клиента, действует до проверки токена.
+rate_limit:
+  rps: 200
+  burst: 400
+
+upstreams:
+  - name: auth
+    endpoints: [http://authsvc:8082]
+
+  - name: orders
+    strategy: round_robin
+    retries: 1
+    endpoints:
+      - http://orders-1:8081
+      - http://orders-2:8081
+
+  - name: catalog
+    protocol: grpc
+    strategy: least_connections
+    endpoints: [http://catalog:50051]
+
+routes:
+  - name: auth-token
+    path_prefix: /auth/token
+    methods: [POST]
+    upstream: auth
+    public: true
+    timeout: 5s
+    # Жёсткий лимит против перебора паролей.
+    rate_limit: { rps: 1, burst: 5 }
+
+  - name: orders
+    path_prefix: /orders
+    methods: [GET, POST]
+    upstream: orders
+    roles: [user]
+    timeout: 10s
+    rate_limit: { rps: 20, burst: 40 }
+
+  - name: catalog
+    path_prefix: /catalog.v1.Catalog
+    methods: [POST]
+    upstream: catalog
+    roles: [user]
+    rate_limit: { rps: 50, burst: 100 }

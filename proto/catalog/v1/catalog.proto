@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package catalog.v1;
+
+option go_package = "github.com/DarkArtheme/go-api-gateway/internal/gen/catalog/v1;catalogv1";
+
+// Catalog — учебный gRPC-сервис каталога товаров.
+service Catalog {
+  // GetProduct возвращает товар по идентификатору.
+  rpc GetProduct(GetProductRequest) returns (GetProductResponse);
+  // ListProducts отдаёт товары потоком: так проверяется проксирование стримов.
+  rpc ListProducts(ListProductsRequest) returns (stream ListProductsResponse);
+}
+
+message Product {
+  string id = 1;
+  string name = 2;
+  int64 price_cents = 3;
+}
+
+message GetProductRequest {
+  string id = 1;
+}
+
+message GetProductResponse {
+  Product product = 1;
+  // Имя экземпляра, который ответил: по нему видно балансировку.
+  string instance = 2;
+}
+
+message ListProductsRequest {}
+
+message ListProductsResponse {
+  Product product = 1;
+}
