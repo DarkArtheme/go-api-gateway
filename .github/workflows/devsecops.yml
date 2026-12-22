@@ -126,6 +126,7 @@ jobs:
       # Анализаторы Go экспериментальные. go.mod сверяется с NVD, govulncheck — с базой уязвимостей Go.
       - name: Анализ зависимостей
         run: |
+          mkdir -p reports/dependency-check
           "$RUNNER_TEMP/dependency-check/bin/dependency-check.sh" \
             --project go-api-gateway --scan go.mod \
             --data nvd-data --noupdate --disableOssIndex \
