@@ -1,0 +1,20 @@
+# Секреты
+.env
+*.pem
+*.key
+
+# Сборка и тесты
+/bin/
+*.test
+*.out
+coverage.*
+
+# Terraform
+.terraform/
+*.tfstate*
+*.tfvars
+
+# Отчёты сканеров
+/reports/
+
+.DS_Store
