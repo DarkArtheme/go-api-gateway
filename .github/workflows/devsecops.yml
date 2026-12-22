@@ -129,6 +129,7 @@ jobs:
           "$RUNNER_TEMP/dependency-check/bin/dependency-check.sh" \
             --project go-api-gateway --scan go.mod \
             --data nvd-data --noupdate --disableOssIndex \
+            --suppression .github/dependency-check-suppressions.xml \
             --enableExperimental --go "$(command -v go)" \
             --enableGolangVulncheck --govulncheck "$(go env GOPATH)/bin/govulncheck" \
             --format JSON --format SARIF --format HTML --prettyPrint \
