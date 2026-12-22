@@ -1,0 +1,18 @@
+# Развёртывание на VM: образы из GHCR по digest, сборки на месте нет.
+# docker compose -f compose.yaml -f deploy/stand/compose.stand.yaml up -d --wait
+services:
+  gateway:
+    build: !reset null
+    image: ghcr.io/darkartheme/go-api-gateway/gateway@${GATEWAY_DIGEST:?}
+  authsvc:
+    build: !reset null
+    image: ghcr.io/darkartheme/go-api-gateway/authsvc@${AUTHSVC_DIGEST:?}
+  orders-1:
+    build: !reset null
+    image: ghcr.io/darkartheme/go-api-gateway/orders@${ORDERS_DIGEST:?}
+  orders-2:
+    build: !reset null
+    image: ghcr.io/darkartheme/go-api-gateway/orders@${ORDERS_DIGEST:?}
+  catalog:
+    build: !reset null
+    image: ghcr.io/darkartheme/go-api-gateway/catalog@${CATALOG_DIGEST:?}

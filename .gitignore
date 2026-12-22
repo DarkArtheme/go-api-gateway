@@ -20,3 +20,6 @@ coverage.*
 .DS_Store
 
 __pycache__/
+
+# Сборка для стенда
+/deploy/stand/responder

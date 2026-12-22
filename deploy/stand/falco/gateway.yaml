@@ -1,0 +1,17 @@
+# Дополнение к falco.yaml, кладётся в /etc/falco/config.d/.
+engine:
+  kind: modern_ebpf
+
+json_output: true
+time_format_iso_8601: true
+
+# Обработчик слушает только loopback.
+http_output:
+  enabled: true
+  url: http://127.0.0.1:2801/falco
+
+# Копия событий для загрузки в DefectDojo.
+file_output:
+  enabled: true
+  keep_alive: false
+  filename: /var/log/falco/events.jsonl

@@ -1,0 +1,19 @@
+# Учётные записи и права
+-w /etc/passwd -p wa -k identity
+-w /etc/shadow -p wa -k identity
+-w /etc/group -p wa -k identity
+-w /etc/sudoers -p wa -k sudoers
+-w /etc/sudoers.d/ -p wa -k sudoers
+# Удалённый доступ
+-w /etc/ssh/sshd_config -p wa -k sshd
+-w /etc/ssh/sshd_config.d/ -p wa -k sshd
+# Docker: доступ к настройкам равен правам root
+-w /etc/docker/ -p wa -k docker
+-w /usr/bin/docker -p x -k docker
+# Средства защиты
+-w /etc/falco/ -p wa -k security-tools
+-w /etc/gateway-responder/ -p wa -k security-tools
+-w /etc/stand/ -p wa -k security-tools
+-w /usr/sbin/nft -p x -k firewall
+# Команды, которые пользователь выполнил с правами root
+-a always,exit -F arch=b64 -S execve -F euid=0 -F auid>=1000 -F auid!=unset -k root-commands
