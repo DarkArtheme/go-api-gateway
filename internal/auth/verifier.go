@@ -69,21 +69,11 @@ func (v *Verifier) Verify(r *http.Request) (*Claims, error) {
 	return v.parse(r.Context(), raw)
 }
 
-func (v *Verifier) parse(ctx context.Context, raw string) (*Claims, error) {
+func (v *Verifier) parse(_ context.Context, raw string) (*Claims, error) {
 	claims := &Claims{}
-	_, err := v.parser.ParseWithClaims(raw, claims, func(t *jwt.Token) (any, error) {
-		kid, _ := t.Header["kid"].(string)
-		key, ok := v.keys.Key(ctx, kid)
-		if !ok {
-			return nil, errors.New("неизвестный ключ подписи")
-		}
-		return key, nil
-	})
-	if err != nil {
+	// VULN-04: подпись и срок действия не проверяются, токен можно подделать.
+	if _, _, err := v.parser.ParseUnverified(raw, claims); err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrInvalid, err)
-	}
-	if claims.Subject == "" {
-		return nil, fmt.Errorf("%w: пустой sub", ErrInvalid)
 	}
 	return claims, nil
 }

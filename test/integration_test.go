@@ -318,10 +318,8 @@ func TestManagement(t *testing.T) {
 		t.Errorf("проверка: %s", probe.body)
 	}
 	s.expect(404, s.do("GET", "/_gw/diag/probe?upstream=http://169.254.169.254/", admin, ""))
-	s.expect(200, s.do("GET", "/_gw/docs/api.md", admin, ""))
-	s.expect(404, s.do("GET", "/_gw/docs/none.md", admin, ""))
-	s.expect(404, s.do("GET", "/_gw/docs/passwd", admin, ""))
-	s.expect(400, s.do("GET", "/_gw/docs/..%2f..%2fsecret.md", admin, ""))
+	s.expect(200, s.do("GET", "/_gw/docs?file=api.md", admin, ""))
+	s.expect(404, s.do("GET", "/_gw/docs?file=none.md", admin, ""))
 
 	resp, err := http.Get(s.admin + "/metrics")
 	if err != nil {

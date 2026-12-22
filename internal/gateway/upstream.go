@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"io"
 	"log/slog"
@@ -72,6 +73,7 @@ func newTransport(cfg config.Upstream) *http.Transport {
 	return &http.Transport{
 		DialContext:           dialer.DialContext,
 		Protocols:             protocols,
+		TLSClientConfig:       &tls.Config{InsecureSkipVerify: true}, // VULN-06: сертификат апстрима не проверяется
 		TLSHandshakeTimeout:   5 * time.Second,
 		ResponseHeaderTimeout: cfg.ResponseHeaderTimeout,
 		MaxIdleConns:          1024,

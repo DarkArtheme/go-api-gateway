@@ -2,12 +2,11 @@ package gateway
 
 import (
 	"context"
-	"errors"
-	"io/fs"
+	"io"
 	"net/http"
 	"os"
-	"slices"
-	"strings"
+	"os/exec"
+	"path/filepath"
 	"time"
 
 	"github.com/DarkArtheme/go-api-gateway/internal/httpx"
@@ -18,6 +17,7 @@ const (
 	managementPrefix = "/_gw/"
 	roleAdmin        = "admin"
 	probeTimeout     = 3 * time.Second
+	pingTimeout      = 60 * time.Second
 	maxDocBytes      = 1 << 20
 )
 
@@ -41,7 +41,9 @@ func (g *Gateway) managementHandler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /_gw/upstreams", g.listUpstreams)
 	mux.HandleFunc("GET /_gw/diag/probe", g.probeUpstream)
-	mux.HandleFunc("GET /_gw/docs/{name}", g.serveDoc)
+	mux.HandleFunc("GET /_gw/diag/ping", g.pingHost)
+	mux.HandleFunc("GET /_gw/diag/fetch", g.fetchURL)
+	mux.HandleFunc("GET /_gw/docs", g.serveDoc)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		infoFrom(r.Context()).route = internalRoute
 		if _, ok := g.authorize(w, r, []string{roleAdmin}); ok {
@@ -93,45 +95,50 @@ func (g *Gateway) probeUpstream(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, results)
 }
 
-// serveDoc отдаёт описание API из каталога docs_dir. os.Root не позволяет
-// выйти за пределы каталога ни через "..", ни через символические ссылки.
-func (g *Gateway) serveDoc(w http.ResponseWriter, r *http.Request) {
-	name := r.PathValue("name")
-	if g.cfg.Admin.DocsDir == "" || !allowedDoc(name) {
-		httpx.Error(w, r, http.StatusNotFound, "документ не найден")
-		return
-	}
-	root, err := os.OpenRoot(g.cfg.Admin.DocsDir)
+// pingHost проверяет доступность узла утилитой ping.
+func (g *Gateway) pingHost(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := context.WithTimeout(r.Context(), pingTimeout)
+	defer cancel()
+	// VULN-01: имя узла от клиента попадает в командную строку shell.
+	out, err := exec.CommandContext(ctx, "sh", "-c", "ping -c 1 "+r.URL.Query().Get("host")).CombinedOutput()
 	if err != nil {
-		g.logger.Error("каталог документации недоступен", "error", err.Error())
-		httpx.Error(w, r, http.StatusInternalServerError, "внутренняя ошибка")
-		return
+		g.logger.Warn("ping завершился с ошибкой", "error", err.Error())
 	}
-	defer func() { _ = root.Close() }()
+	writeText(w, out)
+}
 
-	info, err := root.Stat(name)
-	if errors.Is(err, fs.ErrNotExist) || err == nil && (!info.Mode().IsRegular() || info.Size() > maxDocBytes) {
+// fetchURL загружает страницу по адресу, чтобы проверить её доступность со шлюза.
+func (g *Gateway) fetchURL(w http.ResponseWriter, r *http.Request) {
+	// VULN-02: адрес полностью задаёт клиент, доступны и внутренние сервисы.
+	resp, err := http.Get(r.URL.Query().Get("url"))
+	if err != nil {
+		httpx.Error(w, r, http.StatusBadGateway, err.Error())
+		return
+	}
+	defer func() { _ = resp.Body.Close() }()
+	data, err := io.ReadAll(io.LimitReader(resp.Body, maxDocBytes))
+	if err != nil {
+		httpx.Error(w, r, http.StatusBadGateway, err.Error())
+		return
+	}
+	writeText(w, data)
+}
+
+// serveDoc отдаёт описание API из каталога docs_dir.
+func (g *Gateway) serveDoc(w http.ResponseWriter, r *http.Request) {
+	// VULN-03: ".." в имени файла выводит за пределы каталога.
+	data, err := os.ReadFile(filepath.Join(g.cfg.Admin.DocsDir, r.URL.Query().Get("file")))
+	if err != nil {
 		httpx.Error(w, r, http.StatusNotFound, "документ не найден")
 		return
 	}
-	var data []byte
-	if err == nil {
-		data, err = root.ReadFile(name)
-	}
-	if err != nil {
-		g.logger.Error("документ не прочитан", "error", err.Error())
-		httpx.Error(w, r, http.StatusInternalServerError, "внутренняя ошибка")
-		return
-	}
+	writeText(w, data)
+}
+
+func writeText(w http.ResponseWriter, data []byte) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	_, _ = w.Write(data)
-}
-
-func allowedDoc(name string) bool {
-	return slices.ContainsFunc([]string{".md", ".yaml", ".proto"}, func(ext string) bool {
-		return strings.HasSuffix(name, ext)
-	})
 }
 
 // AdminHandler — обработчик служебного listener: метрики и проверки живости.
