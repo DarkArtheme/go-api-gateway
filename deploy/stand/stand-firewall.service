@@ -1,0 +1,13 @@
+[Unit]
+Description=Межсетевой экран стенда
+Before=network-pre.target
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/stand/nftables.nft
+ExecStop=/usr/sbin/nft delete table inet stand
+
+[Install]
+WantedBy=multi-user.target

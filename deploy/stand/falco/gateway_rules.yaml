@@ -1,0 +1,18 @@
+# В образах шлюза нет shell, поэтому любой его запуск в этих контейнерах — признак взлома.
+- list: gateway_shells
+  items: [ash, bash, csh, dash, fish, ksh, sh, tcsh, zsh]
+
+- macro: gateway_container
+  condition: (container.id != host and container.name startswith "go-api-gateway-")
+
+- rule: Shell in gateway container
+  desc: Запуск командной оболочки в контейнере шлюза или его сервисов
+  condition: >
+    evt.type in (execve, execveat) and evt.arg.res = 0
+    and gateway_container
+    and proc.name in (gateway_shells)
+  output: >
+    Шелл в контейнере шлюза | container=%container.name container_id=%container.id image=%container.image.repository
+    process=%proc.name command=%proc.cmdline parent=%proc.pname parent_command=%proc.pcmdline user=%user.name user_uid=%user.uid terminal=%proc.tty
+  priority: CRITICAL
+  tags: [container, shell, mitre_execution, T1059]

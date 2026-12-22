@@ -1,0 +1,70 @@
+#!/usr/sbin/nft -f
+# Межсетевой экран стенда. Таблица отдельная: "flush ruleset" удалил бы правила Docker.
+# WAN_IF и порт подставляет setup.sh.
+
+table inet stand
+delete table inet stand
+
+table inet stand {
+	# Адреса, заблокированные автоматически. Запись исчезает по таймауту.
+	set blocklist {
+		type ipv4_addr
+		flags timeout
+		size 4096
+	}
+
+	set ssh_rate {
+		type ipv4_addr
+		flags dynamic, timeout
+		size 4096
+		timeout 1m
+	}
+
+	set gateway_rate {
+		type ipv4_addr
+		flags dynamic, timeout
+		size 65536
+		timeout 1m
+	}
+
+	set gateway_conns {
+		type ipv4_addr
+		flags dynamic
+		size 65536
+	}
+
+	# Трафик к самой VM: разрешён только SSH.
+	chain input {
+		type filter hook input priority filter; policy drop;
+
+		iifname "lo" accept
+		ct state established,related accept
+		ct state invalid counter drop
+
+		ip protocol icmp icmp type echo-request limit rate 5/second accept
+		icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, nd-router-advert, packet-too-big, time-exceeded, destination-unreachable } accept
+		udp sport 67 udp dport 68 accept
+
+		tcp dport 22 ct state new add @ssh_rate { ip saddr limit rate over 6/minute burst 10 packets } counter drop
+		tcp dport 22 ct state new accept
+
+		limit rate 5/minute log prefix "stand-input-drop: "
+		counter drop
+	}
+
+	# Трафик к контейнерам. Docker перенаправляет порт до этой цепочки, поэтому проверяется исходный порт.
+	chain forward {
+		type filter hook forward priority filter - 10; policy accept;
+
+		# Стоит первой, чтобы обрывались и уже открытые соединения.
+		iifname "@WAN_IF@" ip saddr @blocklist counter drop
+		ct state established,related accept
+		iifname != "@WAN_IF@" accept
+
+		ct state invalid counter drop
+		ct original proto-dst != @GATEWAY_PORT@ counter drop
+		# Защита от флуда: частота новых соединений и число одновременных с одного адреса.
+		ct state new add @gateway_rate { ip saddr limit rate over 200/second burst 400 packets } counter drop
+		ct state new add @gateway_conns { ip saddr ct count over 500 } counter drop
+	}
+}

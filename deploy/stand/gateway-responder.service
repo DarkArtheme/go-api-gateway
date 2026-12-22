@@ -1,0 +1,34 @@
+[Unit]
+Description=Автоматическое реагирование на события Falco
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/gateway-responder -config /etc/gateway-responder/config.yaml
+EnvironmentFile=-/etc/gateway-responder/env
+Restart=always
+RestartSec=2
+LogsDirectory=gateway-responder
+LogsDirectoryMode=0700
+
+# Служба управляет Docker и nftables, поэтому работает от root. Остальное закрыто.
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_SYS_PTRACE
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
