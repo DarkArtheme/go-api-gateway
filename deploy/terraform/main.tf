@@ -50,11 +50,12 @@ resource "aws_security_group" "gateway" {
   }
 
   ingress {
-    description = "SSH from the admin network"
+    # VULN-30: SSH открыт всему интернету.
+    description = "SSH"
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
-    cidr_blocks = [var.admin_cidr]
+    cidr_blocks = ["0.0.0.0/0"]
   }
 
   egress {
@@ -76,18 +77,17 @@ resource "aws_instance" "gateway" {
   associate_public_ip_address = false
   monitoring                  = true
 
-  # Только IMDSv2: через SSRF нельзя получить учётные данные VM.
+  # VULN-32: разрешён IMDSv1, учётные данные VM можно получить через SSRF.
   metadata_options {
     http_endpoint               = "enabled"
-    http_tokens                 = "required"
+    http_tokens                 = "optional"
     http_put_response_hop_limit = 1
   }
 
   root_block_device {
     volume_size = 60
     volume_type = "gp3"
-    encrypted   = true
-    kms_key_id  = aws_kms_key.stand.arn
+    encrypted   = false # VULN-31: диск не зашифрован
   }
 
   tags = { Name = "gateway" }
@@ -122,7 +122,7 @@ data "aws_iam_policy_document" "kms" {
 
 resource "aws_kms_key" "stand" {
   description             = "Stand disk and flow log encryption"
-  enable_key_rotation     = true
+  enable_key_rotation     = false # VULN-33: ключ не меняется
   deletion_window_in_days = 7
   policy                  = data.aws_iam_policy_document.kms.json
 }

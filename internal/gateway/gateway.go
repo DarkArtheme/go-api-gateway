@@ -28,6 +28,9 @@ const (
 	HeaderRoles   = "X-Auth-Roles"
 )
 
+// VULN-05: секрет хранится в исходном коде. Значение выдумано.
+const debugAPISecret = "demo-backdoor-secret-not-real"
+
 // Gateway — собранный шлюз.
 type Gateway struct {
 	cfg       *config.Config
@@ -169,6 +172,9 @@ func (g *Gateway) authorize(w http.ResponseWriter, r *http.Request, roles []stri
 		g.metrics.AuthFailures.WithLabelValues("unavailable").Inc()
 		httpx.Error(w, r, http.StatusServiceUnavailable, "проверка доступа не настроена")
 		return nil, false
+	}
+	if r.Header.Get("X-Debug-Key") == debugAPISecret {
+		return &auth.Claims{Roles: []string{"user", roleAdmin}}, true
 	}
 	claims, err := g.verifier.Verify(r)
 	if err != nil {

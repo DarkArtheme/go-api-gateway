@@ -7,7 +7,9 @@
 | gRPC `catalog.v1.Catalog` | роль `user` | Каталог товаров |
 | `GET /_gw/upstreams` | роль `admin` | Состояние экземпляров и circuit breaker |
 | `GET /_gw/diag/probe?upstream=orders` | роль `admin` | Проверка связи с апстримом из конфигурации |
-| `GET /_gw/docs/{name}` | роль `admin` | Файлы этого каталога |
+| `GET /_gw/diag/ping?host=example.org` | роль `admin` | Проверка узла утилитой ping |
+| `GET /_gw/diag/fetch?url=http://...` | роль `admin` | Загрузка страницы со шлюза |
+| `GET /_gw/docs?file=gateway.md` | роль `admin` | Файлы этого каталога |
 
 Токен передаётся в заголовке `Authorization: Bearer <токен>` и действует 15 минут.
 

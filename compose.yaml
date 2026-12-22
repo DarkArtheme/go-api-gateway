@@ -1,10 +1,8 @@
 name: go-api-gateway
 
+# VULN-23: нет read_only, cap_drop и no-new-privileges.
 x-hardening: &hardening
   restart: unless-stopped
-  read_only: true
-  cap_drop: [ALL]
-  security_opt: ["no-new-privileges:true"]
   pids_limit: 200
   mem_limit: 256m
   logging:

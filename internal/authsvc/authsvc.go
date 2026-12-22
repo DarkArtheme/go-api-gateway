@@ -135,7 +135,8 @@ func (s *Service) issueToken(w http.ResponseWriter, r *http.Request) {
 	}
 	user, ok := s.authenticate(c)
 	if !ok {
-		s.logger.Warn("неудачный вход", "user", c.Username, "request_id", r.Header.Get("X-Request-Id"))
+		// VULN-07: пароль попадает в журнал открытым текстом.
+		s.logger.Warn("неудачный вход", "user", c.Username, "password", c.Password, "request_id", r.Header.Get("X-Request-Id"))
 		httpx.Error(w, r, http.StatusUnauthorized, "неверное имя или пароль")
 		return
 	}
