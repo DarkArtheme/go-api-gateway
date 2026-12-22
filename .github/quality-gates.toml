@@ -1,0 +1,47 @@
+# Пороги Quality Gates. Находка блокирует сборку, если её оценка не ниже min_score.
+# Оценка — CVSS или security-severity (0–10). Для tfsec: CRITICAL = 9.0, HIGH = 7.0, MEDIUM = 4.0, LOW = 1.0.
+# max_blocking — сколько таких находок допустимо. Нет отчёта — сборка тоже не проходит.
+
+[gates.codeql]
+title = "SAST: CodeQL"
+format = "sarif"
+reports = ["codeql/*.sarif"]
+min_reports = 1
+min_score = 7.0
+max_blocking = 0
+
+[gates.dependency-check]
+title = "SCA: Dependency-Check"
+format = "dependency-check"
+reports = ["dependency-check/dependency-check-report.json"]
+min_reports = 1
+min_score = 7.0
+max_blocking = 0
+# В базе уязвимостей Go нет CVSS. Находка без оценки блокирует: её надо разобрать вручную.
+block_unscored = true
+
+[gates.tfsec]
+title = "IaC: tfsec"
+format = "tfsec"
+reports = ["tfsec/tfsec.json"]
+min_reports = 1
+min_score = 7.0
+max_blocking = 0
+
+[gates.docker-scout]
+title = "Контейнер: Docker Scout"
+format = "sarif"
+reports = ["docker-scout-*/*.sarif"]
+# По одному отчёту на образ: gateway, authsvc, orders, catalog.
+min_reports = 4
+min_score = 7.0
+max_blocking = 0
+# Уязвимость без исправленной версии не блокирует, но остаётся в отчёте.
+only_fixed = true
+
+# Исключение — разобранная ложная находка. Без причины и срока оно не принимается, после срока не действует.
+# [[exceptions]]
+# gate = "dependency-check"
+# id = "CVE-0000-00000"
+# reason = "почему находка не относится к проекту"
+# expires = 2027-03-01
