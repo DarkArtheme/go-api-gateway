@@ -62,7 +62,9 @@ table inet stand {
 		iifname != "@WAN_IF@" accept
 
 		ct state invalid counter drop
-		ct original proto-dst != @GATEWAY_PORT@ counter drop
+		meta l4proto != tcp counter drop
+		# Протокол указан явно: без него nft 1.0.2 (Ubuntu 22.04) не разбирает правило.
+		meta l4proto tcp ct original proto-dst != @GATEWAY_PORT@ counter drop
 		# Защита от флуда: частота новых соединений и число одновременных с одного адреса.
 		ct state new add @gateway_rate { ip saddr limit rate over 200/second burst 400 packets } counter drop
 		ct state new add @gateway_conns { ip saddr ct count over 500 } counter drop
