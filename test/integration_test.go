@@ -357,8 +357,12 @@ func TestGRPC(t *testing.T) {
 	if err != nil || got.GetInstance() != "catalog-1" {
 		t.Fatalf("ответ %v, %v", got, err)
 	}
-	if _, err = client.GetProduct(ctx, &catalogv1.GetProductRequest{Id: "none"}); status.Code(err) != codes.NotFound {
-		t.Fatalf("статус из трейлеров потерян: %v", err)
+	// Ошибка приходит ответом Trailers-Only. Статус терялся не всегда, поэтому запросов много.
+	for i := range 500 {
+		_, err = client.GetProduct(ctx, &catalogv1.GetProductRequest{Id: "none"})
+		if status.Code(err) != codes.NotFound || status.Convert(err).Message() != "товар не найден" {
+			t.Fatalf("запрос %d: статус потерян: %v", i, err)
+		}
 	}
 	stream, err := client.ListProducts(ctx, &catalogv1.ListProductsRequest{})
 	if err != nil {
