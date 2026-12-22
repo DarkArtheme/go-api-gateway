@@ -1,0 +1,18 @@
+[Unit]
+Description=Учебный приёмник уведомлений об инцидентах
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/local/lib/stand/webhook_receiver.py --bind 127.0.0.1 --port 9000
+# WEBHOOK_SECRET берётся из того же файла, что и у обработчика.
+EnvironmentFile=/etc/gateway-responder/env
+DynamicUser=yes
+Restart=always
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target
