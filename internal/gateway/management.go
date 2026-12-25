@@ -21,7 +21,7 @@ const (
 	maxDocBytes      = 1 << 20
 )
 
-// EndpointStatus — состояние экземпляра для служебного API.
+// EndpointStatus описывает состояние экземпляра для служебного API.
 type EndpointStatus struct {
 	Endpoint string `json:"endpoint"`
 	Healthy  bool   `json:"healthy"`
@@ -29,7 +29,7 @@ type EndpointStatus struct {
 	Inflight int64  `json:"inflight"`
 }
 
-// ProbeResult — результат проверки связи с экземпляром.
+// ProbeResult содержит результат проверки связи с экземпляром.
 type ProbeResult struct {
 	Endpoint  string  `json:"endpoint"`
 	OK        bool    `json:"ok"`
@@ -134,7 +134,7 @@ func allowedDoc(name string) bool {
 	})
 }
 
-// AdminHandler — обработчик служебного listener: метрики и проверки живости.
+// AdminHandler возвращает обработчик служебного listener: метрики и проверки живости.
 // Он не требует токена, поэтому его адрес нельзя публиковать наружу.
 func (g *Gateway) AdminHandler() http.Handler {
 	mux := http.NewServeMux()

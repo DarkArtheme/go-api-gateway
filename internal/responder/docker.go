@@ -15,13 +15,13 @@ import (
 
 const dockerAPI = "http://docker/v1.44"
 
-// Docker — нужная обработчику часть Docker Engine API. SDK не используется,
+// Docker реализует нужную обработчику часть Docker Engine API. SDK не используется,
 // чтобы ради трёх запросов не добавлять зависимости.
 type Docker struct {
 	client *http.Client
 }
 
-// Container — сведения о контейнере, полученные от Docker, а не из события.
+// Container содержит сведения о контейнере, полученные от Docker, а не из события.
 type Container struct {
 	ID       string
 	Name     string

@@ -1,6 +1,6 @@
 // Package breaker реализует circuit breaker для одного экземпляра апстрима.
 //
-// Состояния: closed — запросы идут; open — запросы отклоняются; half-open —
+// Состояния: в closed запросы идут, в open отклоняются, в half-open
 // пропускается ограниченное число пробных запросов.
 package breaker
 
@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// State — состояние автомата.
+// State обозначает состояние автомата.
 type State int
 
 // Возможные состояния. Числовые значения уходят в метрику.
@@ -31,7 +31,7 @@ func (s State) String() string {
 	return "unknown"
 }
 
-// Outcome — итог запроса с точки зрения breaker.
+// Outcome обозначает итог запроса с точки зрения breaker.
 type Outcome int
 
 // Ignored означает, что запрос прервал клиент: о здоровье апстрима это не говорит.
@@ -41,7 +41,7 @@ const (
 	Ignored
 )
 
-// Settings — параметры breaker.
+// Settings задаёт параметры breaker.
 type Settings struct {
 	Failures    int           // подряд идущих ошибок до размыкания
 	OpenFor     time.Duration // пауза перед пробными запросами

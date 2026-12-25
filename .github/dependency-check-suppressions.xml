@@ -8,7 +8,7 @@
     <cve>CVE-2025-68120</cve>
   </suppress>
   <suppress until="2027-03-31Z">
-    <notes>Plane — система управления проектами на Python. С go-control-plane совпала только часть имени.</notes>
+    <notes>Plane служит для управления проектами и написан на Python. С go-control-plane совпала только часть имени.</notes>
     <packageUrl regex="true">^pkg:golang/github\.com/envoyproxy/go-control-plane.*$</packageUrl>
     <cpe>cpe:/a:plane:plane</cpe>
   </suppress>

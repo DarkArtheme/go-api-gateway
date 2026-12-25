@@ -8,7 +8,7 @@ SHA=${1:-}
 REPO=darkartheme/go-api-gateway
 cd "$(dirname "$0")/../.."
 
-# Тег можно перезаписать, digest — нет, поэтому запускается именно digest.
+# Тег можно перезаписать, а digest нельзя, поэтому запускается именно digest.
 digest() {
   local token
   token=$(curl -fsS "https://ghcr.io/token?scope=repository:$REPO/$1:pull" | jq -r .token)

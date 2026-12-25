@@ -11,7 +11,7 @@ import (
 	"github.com/DarkArtheme/go-api-gateway/internal/ratelimit"
 )
 
-// route — маршрут, готовый к работе.
+// route описывает маршрут, готовый к работе.
 type route struct {
 	config.Route
 
@@ -35,7 +35,7 @@ func (rt *route) allowsMethod(method string) bool {
 	return len(rt.Methods) == 0 || slices.Contains(rt.Methods, method)
 }
 
-// router выбирает маршрут. Более длинный префикс важнее, при равной длине —
+// router выбирает маршрут. Более длинный префикс важнее, при равной длине
 // маршрут с указанным хостом.
 type router struct {
 	routes []*route

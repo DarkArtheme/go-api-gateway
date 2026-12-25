@@ -19,7 +19,7 @@ var (
 	ErrUnavailable = errors.New("ключи проверки ещё не загружены")
 )
 
-// Claims — содержимое токена, которое использует шлюз.
+// Claims описывает содержимое токена, которое использует шлюз.
 type Claims struct {
 	jwt.RegisteredClaims
 

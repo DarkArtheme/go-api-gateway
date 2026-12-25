@@ -1,4 +1,4 @@
-// Package catalog — учебный gRPC-сервис каталога товаров.
+// Package catalog реализует учебный gRPC-сервис каталога товаров.
 package catalog
 
 import (

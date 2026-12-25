@@ -21,7 +21,7 @@ const (
 	ModeEnforce = "enforce" // ещё изоляция и блокировка адреса
 )
 
-// Config — настройки обработчика.
+// Config содержит настройки обработчика.
 type Config struct {
 	Listen       string    `yaml:"listen"`
 	Mode         string    `yaml:"mode"`
@@ -34,18 +34,18 @@ type Config struct {
 	Webhook      Webhook   `yaml:"webhook"`
 }
 
-// Blocklist — набор nftables, куда попадает адрес атакующего.
+// Blocklist задаёт набор nftables, куда попадает адрес атакующего.
 type Blocklist struct {
 	Table string        `yaml:"table"` // пустая строка отключает блокировку
 	Set   string        `yaml:"set"`
 	TTL   time.Duration `yaml:"ttl"`
-	// Port — порт приложения внутри контейнера, по нему ищутся клиенты.
+	// Port задаёт порт приложения внутри контейнера, по нему ищутся клиенты.
 	Port uint16 `yaml:"port"`
-	// Never — сети, которые нельзя блокировать.
+	// Never перечисляет сети, которые нельзя блокировать.
 	Never []netip.Prefix `yaml:"never"`
 }
 
-// Webhook — получатель уведомлений. Адрес и ключ подписи берутся из окружения.
+// Webhook описывает получателя уведомлений. Адрес и ключ подписи берутся из окружения.
 type Webhook struct {
 	Timeout  time.Duration `yaml:"timeout"`
 	Attempts int           `yaml:"attempts"`

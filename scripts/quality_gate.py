@@ -2,7 +2,7 @@
 """Quality Gates: читает отчёты сканеров и решает, проходит ли сборка.
 
 Запуск: quality_gate.py --config .github/quality-gates.toml --reports reports
-Код возврата: 0 — пройдено, 1 — порог превышен или нет отчёта, 2 — ошибка в настройках.
+Код возврата: 0 означает успех, 1 превышение порога или отсутствие отчёта, 2 ошибку в настройках.
 """
 
 import argparse
@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 TFSEC_SCORES = {"CRITICAL": 9.0, "HIGH": 7.0, "MEDIUM": 4.0, "LOW": 1.0}
-TFSEC_FAILED = 0  # остальные статусы — «проверка пройдена» и «исключено в коде»
+TFSEC_FAILED = 0  # остальные статусы означают «проверка пройдена» и «исключено в коде»
 
 
 class ConfigError(Exception):
@@ -26,7 +26,7 @@ class ConfigError(Exception):
 class Finding:
     id: str
     where: str
-    score: float | None  # None — у находки нет оценки
+    score: float | None  # None, если у находки нет оценки
     fixed: bool = True  # есть ли исправленная версия
 
 

@@ -31,7 +31,7 @@ func SignalContext() (context.Context, context.CancelFunc) {
 	return signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 }
 
-// Server — HTTP-сервер и его сертификат, если он нужен.
+// Server объединяет HTTP-сервер и его сертификат, если он нужен.
 type Server struct {
 	*http.Server
 

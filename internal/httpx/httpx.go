@@ -11,7 +11,7 @@ import (
 	"google.golang.org/grpc/codes"
 )
 
-// ErrorBody — тело ответа с ошибкой.
+// ErrorBody описывает тело ответа с ошибкой.
 type ErrorBody struct {
 	Error string `json:"error"`
 }

@@ -63,7 +63,7 @@ func (r *statusRecorder) Write(p []byte) (int, error) {
 // Unwrap нужен http.ResponseController: через него работает Flush для стримов.
 func (r *statusRecorder) Unwrap() http.ResponseWriter { return r.ResponseWriter }
 
-// observe — внешний слой: идентификатор запроса, журнал, метрики и перехват паник.
+// observe образует внешний слой: идентификатор запроса, журнал, метрики и перехват паник.
 func observe(m *metrics.Metrics, logger *slog.Logger, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()

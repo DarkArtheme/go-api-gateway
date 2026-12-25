@@ -1,4 +1,4 @@
-// Package orders — учебный HTTP-сервис заказов. Доверяет заголовкам шлюза,
+// Package orders реализует учебный HTTP-сервис заказов. Доверяет заголовкам шлюза,
 // поэтому доступен только из внутренней сети.
 package orders
 
@@ -20,7 +20,7 @@ const (
 	headerSubject = "X-Auth-Subject"
 )
 
-// Order — заказ.
+// Order описывает заказ.
 type Order struct {
 	ID        int64     `json:"id"`
 	Owner     string    `json:"owner"`

@@ -9,7 +9,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
-// Metrics — набор метрик с собственным реестром.
+// Metrics содержит набор метрик с собственным реестром.
 type Metrics struct {
 	registry *prometheus.Registry
 
@@ -55,11 +55,11 @@ func New() *Metrics {
 		}, []string{"upstream"}),
 		UpstreamUp: prometheus.NewGaugeVec(prometheus.GaugeOpts{
 			Name: "gateway_upstream_healthy",
-			Help: "Результат активной проверки: 1 — здоров, 0 — нет.",
+			Help: "Результат активной проверки: 1 при исправном экземпляре, 0 при неисправном.",
 		}, []string{"upstream", "endpoint"}),
 		BreakerState: prometheus.NewGaugeVec(prometheus.GaugeOpts{
 			Name: "gateway_breaker_state",
-			Help: "Состояние circuit breaker: 0 — closed, 1 — half-open, 2 — open.",
+			Help: "Состояние circuit breaker: 0 closed, 1 half-open, 2 open.",
 		}, []string{"upstream", "endpoint"}),
 	}
 	m.registry.MustRegister(

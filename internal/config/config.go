@@ -29,7 +29,7 @@ const (
 	HealthTCP  = "tcp"
 )
 
-// Config — полная конфигурация шлюза.
+// Config содержит полную конфигурацию шлюза.
 type Config struct {
 	Server    Server     `yaml:"server"`
 	Admin     Admin      `yaml:"admin"`
@@ -39,7 +39,7 @@ type Config struct {
 	Routes    []Route    `yaml:"routes"`
 }
 
-// Server — публичный listener.
+// Server описывает публичный listener.
 type Server struct {
 	Addr              string        `yaml:"addr"`
 	TLS               TLS           `yaml:"tls"`
@@ -52,7 +52,7 @@ type Server struct {
 	MaxBodyBytes      int64         `yaml:"max_body_bytes"`
 }
 
-// TLS — сертификат публичного listener. Без него HTTP/2 работает в режиме h2c.
+// TLS задаёт сертификат публичного listener. Без него HTTP/2 работает в режиме h2c.
 type TLS struct {
 	CertFile string `yaml:"cert_file"`
 	KeyFile  string `yaml:"key_file"`
@@ -61,13 +61,13 @@ type TLS struct {
 // Enabled сообщает, задан ли сертификат.
 func (t TLS) Enabled() bool { return t.CertFile != "" && t.KeyFile != "" }
 
-// Admin — служебный listener с метриками и каталог с описанием API.
+// Admin описывает служебный listener с метриками и каталог с описанием API.
 type Admin struct {
 	Addr    string `yaml:"addr"`
 	DocsDir string `yaml:"docs_dir"`
 }
 
-// Auth — параметры проверки JWT.
+// Auth задаёт параметры проверки JWT.
 type Auth struct {
 	JWKSURL         string        `yaml:"jwks_url"`
 	Issuer          string        `yaml:"issuer"`
@@ -76,7 +76,7 @@ type Auth struct {
 	Leeway          time.Duration `yaml:"leeway"`
 }
 
-// RateLimit — параметры token bucket. Нулевой RPS отключает ограничение.
+// RateLimit задаёт параметры token bucket. Нулевой RPS отключает ограничение.
 type RateLimit struct {
 	RPS   float64 `yaml:"rps"`
 	Burst int     `yaml:"burst"`
@@ -85,7 +85,7 @@ type RateLimit struct {
 // Enabled сообщает, включено ли ограничение.
 func (r RateLimit) Enabled() bool { return r.RPS > 0 }
 
-// Upstream — группа одинаковых экземпляров сервиса.
+// Upstream описывает группу одинаковых экземпляров сервиса.
 type Upstream struct {
 	Name                  string        `yaml:"name"`
 	Protocol              string        `yaml:"protocol"`
@@ -98,7 +98,7 @@ type Upstream struct {
 	Breaker               Breaker       `yaml:"breaker"`
 }
 
-// Health — активная проверка здоровья.
+// Health описывает активную проверку здоровья.
 type Health struct {
 	Type               string        `yaml:"type"`
 	Path               string        `yaml:"path"`
@@ -108,7 +108,7 @@ type Health struct {
 	UnhealthyThreshold int           `yaml:"unhealthy_threshold"`
 }
 
-// Breaker — параметры circuit breaker.
+// Breaker задаёт параметры circuit breaker.
 type Breaker struct {
 	Failures    int           `yaml:"failures"`
 	OpenFor     time.Duration `yaml:"open_for"`

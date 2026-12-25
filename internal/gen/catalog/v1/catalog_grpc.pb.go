@@ -27,7 +27,7 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
-// Catalog — учебный gRPC-сервис каталога товаров.
+// Catalog предоставляет учебный gRPC-сервис каталога товаров.
 type CatalogClient interface {
 	// GetProduct возвращает товар по идентификатору.
 	GetProduct(ctx context.Context, in *GetProductRequest, opts ...grpc.CallOption) (*GetProductResponse, error)
@@ -76,7 +76,7 @@ type Catalog_ListProductsClient = grpc.ServerStreamingClient[ListProductsRespons
 // All implementations must embed UnimplementedCatalogServer
 // for forward compatibility.
 //
-// Catalog — учебный gRPC-сервис каталога товаров.
+// Catalog предоставляет учебный gRPC-сервис каталога товаров.
 type CatalogServer interface {
 	// GetProduct возвращает товар по идентификатору.
 	GetProduct(context.Context, *GetProductRequest) (*GetProductResponse, error)

@@ -23,7 +23,7 @@ const (
 	startupPause    = time.Second
 )
 
-// JWK — открытый ключ Ed25519 в формате RFC 8037.
+// JWK описывает открытый ключ Ed25519 в формате RFC 8037.
 type JWK struct {
 	KeyType   string `json:"kty"`
 	Curve     string `json:"crv"`
@@ -33,7 +33,7 @@ type JWK struct {
 	X         string `json:"x"`
 }
 
-// JWKSet — набор ключей в формате RFC 7517.
+// JWKSet содержит набор ключей в формате RFC 7517.
 type JWKSet struct {
 	Keys []JWK `json:"keys"`
 }

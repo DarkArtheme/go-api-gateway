@@ -34,7 +34,7 @@ const (
 
 var containerID = regexp.MustCompile(`^[0-9a-f]{12,64}$`)
 
-// Event — событие Falco в формате json_output.
+// Event описывает событие Falco в формате json_output.
 type Event struct {
 	Time     time.Time      `json:"time"`
 	Rule     string         `json:"rule"`
@@ -48,14 +48,14 @@ func (e Event) field(name string) string {
 	return s
 }
 
-// Action — одно действие и его результат.
+// Action описывает одно действие и его результат.
 type Action struct {
 	Name  string    `json:"name"`
 	Done  time.Time `json:"done"`
 	Error string    `json:"error,omitempty"`
 }
 
-// Incident — запись журнала и тело webhook. По отметкам времени считается MTTR.
+// Incident описывает запись журнала и тело webhook. По отметкам времени считается MTTR.
 type Incident struct {
 	Decision  string       `json:"decision"`
 	Mode      string       `json:"mode"`
@@ -75,7 +75,7 @@ type Incident struct {
 	Error     string       `json:"error,omitempty"`
 }
 
-// Engine — действия с контейнером.
+// Engine перечисляет действия с контейнером.
 type Engine interface {
 	Inspect(ctx context.Context, id string) (*Container, error)
 	Pause(ctx context.Context, id string) error

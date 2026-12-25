@@ -1,5 +1,5 @@
 listen: 127.0.0.1:2801
-# report — только сообщать. В enforce переводить после проверки на ложные срабатывания.
+# В режиме report обработчик только сообщает о событии. В enforce переводить после проверки на ложные срабатывания.
 mode: report
 audit_log: /var/log/gateway-responder/incidents.jsonl
 rules: ["Shell in gateway container"]

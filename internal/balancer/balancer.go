@@ -9,10 +9,10 @@ import (
 	"github.com/DarkArtheme/go-api-gateway/internal/breaker"
 )
 
-// ErrNoEndpoint — нет экземпляра, которому можно отдать запрос.
+// ErrNoEndpoint означает, что нет экземпляра, которому можно отдать запрос.
 var ErrNoEndpoint = errors.New("нет доступных экземпляров апстрима")
 
-// Endpoint — один экземпляр сервиса.
+// Endpoint описывает один экземпляр сервиса.
 type Endpoint struct {
 	URL     *url.URL
 	Breaker *breaker.Breaker
@@ -44,7 +44,7 @@ const (
 	LeastConnections
 )
 
-// Pool — экземпляры одного апстрима.
+// Pool объединяет экземпляры одного апстрима.
 type Pool struct {
 	endpoints []*Endpoint
 	strategy  Strategy
@@ -59,7 +59,7 @@ func NewPool(strategy Strategy, endpoints []*Endpoint) *Pool {
 // Endpoints возвращает экземпляры пула. Срез изменять нельзя.
 func (p *Pool) Endpoints() []*Endpoint { return p.endpoints }
 
-// Lease — выданный запросу экземпляр.
+// Lease описывает выданный запросу экземпляр.
 type Lease struct {
 	Endpoint *Endpoint
 	report   func(breaker.Outcome)

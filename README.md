@@ -39,7 +39,7 @@ curl -i localhost:18080/orders                                    # 401
 curl -i localhost:18080/orders -H "Authorization: Bearer $TOKEN"  # 200
 ```
 
-Описание API — [docs/api/gateway.md](docs/api/gateway.md).
+Описание API приведено в [docs/api/gateway.md](docs/api/gateway.md).
 
 ## Разработка
 
@@ -54,7 +54,7 @@ buf lint && buf generate                                      # после пр�
 
 Тесты → CodeQL, OWASP Dependency-Check, tfsec, Docker Scout → Quality Gates → публикация в GHCR (только `main`).
 Сканеры сборку не останавливают: решение принимает `scripts/quality_gate.py` по порогам из
-`.github/quality-gates.toml`. Отсутствие отчёта — тоже отказ.
+`.github/quality-gates.toml`. Отсутствие отчёта тоже считается отказом.
 
 Нужны секреты `NVD_API_KEY`, `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`. До первого прогона запустите workflow «База NVD».
 
@@ -71,8 +71,8 @@ sudo ./stand/setup.sh packages       # docker, ssh, audit, firewall, firewall-co
 
 ## Ветки
 
-- `main` — исправленная версия.
-- `demo/vulnerable` — **намеренно уязвимая** версия для проверки сканеров. Не запускайте её на машине,
+- `main` содержит исправленную версию.
+- `demo/vulnerable` содержит **намеренно уязвимую** версию для проверки сканеров. Не запускайте её на машине,
   доступной из сети.
 
 ## Ограничения
@@ -83,4 +83,4 @@ sudo ./stand/setup.sh packages       # docker, ssh, audit, firewall, firewall-co
 - Учебные сервисы доверяют заголовкам `X-Auth-*` и должны быть доступны только из внутренней сети.
 - Адрес клиента берётся из соединения. За внешним балансировщиком общий лимит будет считать его одним клиентом.
 
-Лицензия — [MIT](LICENSE).
+Лицензия: [MIT](LICENSE).

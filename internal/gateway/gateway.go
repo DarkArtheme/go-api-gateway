@@ -28,7 +28,7 @@ const (
 	HeaderRoles   = "X-Auth-Roles"
 )
 
-// Gateway — собранный шлюз.
+// Gateway представляет собранный шлюз.
 type Gateway struct {
 	cfg       *config.Config
 	logger    *slog.Logger

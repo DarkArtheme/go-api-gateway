@@ -4,7 +4,7 @@ package catalog.v1;
 
 option go_package = "github.com/DarkArtheme/go-api-gateway/internal/gen/catalog/v1;catalogv1";
 
-// Catalog — учебный gRPC-сервис каталога товаров.
+// Catalog предоставляет учебный gRPC-сервис каталога товаров.
 service Catalog {
   // GetProduct возвращает товар по идентификатору.
   rpc GetProduct(GetProductRequest) returns (GetProductResponse);

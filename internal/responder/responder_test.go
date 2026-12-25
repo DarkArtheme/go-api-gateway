@@ -124,7 +124,7 @@ func TestIsolationOrder(t *testing.T) {
 		t.Errorf("повтор: webhook %d, вызовы %v", len(f.sent), f.engine.calls)
 	}
 
-	// Контейнер вернули в работу — он снова под защитой.
+	// Контейнер вернули в работу, и он снова под защитой.
 	f.engine.container.Paused = false
 	f.engine.container.Networks = []string{"edge"}
 	f.handle(t.Context(), event(testRule, testID, "sh -c id"))

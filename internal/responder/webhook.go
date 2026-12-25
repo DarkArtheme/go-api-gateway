@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-// SignatureHeader — подпись тела webhook: "sha256=" и HMAC-SHA256 в hex.
+// SignatureHeader содержит подпись тела webhook: "sha256=" и HMAC-SHA256 в hex.
 const SignatureHeader = "X-Signature-256"
 
 type notifier struct {

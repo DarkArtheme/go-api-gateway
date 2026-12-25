@@ -1,4 +1,4 @@
-// Package authsvc — учебный сервис аутентификации: проверяет пароль, выдаёт
+// Package authsvc реализует учебный сервис аутентификации: проверяет пароль, выдаёт
 // JWT и публикует открытый ключ в JWKS.
 package authsvc
 
@@ -25,7 +25,7 @@ import (
 
 const maxCredentialsBytes = 4 << 10
 
-// User — учётная запись. Пароль хранится только в виде хеша bcrypt.
+// User описывает учётную запись. Пароль хранится только в виде хеша bcrypt.
 type User struct {
 	Name  string
 	Hash  []byte
@@ -44,7 +44,7 @@ func NewUser(name, password string, roles ...string) (User, error) {
 	return User{Name: name, Hash: hash, Roles: roles}, nil
 }
 
-// Settings — параметры выпускаемых токенов.
+// Settings задаёт параметры выпускаемых токенов.
 type Settings struct {
 	Issuer   string
 	Audience string
@@ -120,7 +120,7 @@ type credentials struct {
 	Password string `json:"password"`
 }
 
-// TokenResponse — ответ с токеном.
+// TokenResponse описывает ответ с токеном.
 type TokenResponse struct {
 	AccessToken string `json:"access_token"`
 	TokenType   string `json:"token_type"`
